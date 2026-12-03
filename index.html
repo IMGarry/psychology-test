@@ -68,6 +68,39 @@ table.match select.is-bad{border-color:var(--bad);background:var(--badbg)}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 0 40px}
 @media (max-width:600px){.bar h1{font-size:15px;flex-basis:100%}table.match td{display:block;width:100%!important;border:0;padding:3px 0}table.match tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}}
 
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mode button{border:0;border-radius:0;padding:7px 12px}
+.mode button.on{background:var(--accent);color:#fff}
+body.cards-mode #quiz,body.cards-mode .actions,body.cards-mode #key,body.cards-mode #intro,body.cards-mode .stats,body.cards-mode .bar>[data-act]{display:none!important}
+body:not(.cards-mode) #cards{display:none}
+#cards{margin:18px 0 40px}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.cbar select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%;flex:1 1 260px;min-width:0}
+.ccount{font-size:14px;color:var(--muted);white-space:nowrap}
+.flip{perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flip .inner{display:grid;transition:transform .55s ease;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;min-height:320px;box-shadow:0 6px 18px rgba(31,41,51,.07);display:flex;flex-direction:column}
+.face.back{transform:rotateY(180deg);background:#f3fbf6;border-color:#9fd8b4}
+.csec{font-size:13px;color:var(--muted);margin-bottom:10px}
+.csec b{color:var(--accent)}
+.cq{font-size:19px;font-weight:600;line-height:1.4;margin:0 0 12px}
+.copts{margin:0 0 8px;padding-left:22px;color:#33404f}
+.copts li{margin:3px 0}
+.chint{margin-top:auto;padding-top:12px;font-size:13px;color:var(--muted);text-align:center}
+.cans{font-size:18px;font-weight:600;color:#17703c;margin:0 0 10px}
+.cans ol{margin:4px 0 0;padding-left:22px;font-size:16px}
+.cwhy{font-size:15px;margin:0 0 8px}
+.cref{font-size:14px;color:#2f4f7a;border-top:1px dashed #b9dcc6;padding-top:8px;margin-top:4px}
+.cgen{color:#8a5a00}
+.cnav{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.cnav button{min-width:110px;min-height:44px;font-size:15px}
+.ckeys{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+.st-alt{display:block;margin:18px auto 0;background:none;border:0;color:#fff;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;opacity:.95}
+.st-alt:hover{opacity:1;color:#ffe08a}
+@media (prefers-reduced-motion:reduce){.flip .inner{transition:none}}
+@media (max-width:600px){.face{padding:16px;min-height:280px}.cq{font-size:17px}.cnav button{min-width:0;flex:1}}
+
 #start{position:fixed;inset:0;z-index:100;overflow:auto;background:linear-gradient(180deg,#141a3a 0%,#2b2a63 45%,#7a4a7e 75%,#e9a25f 100%);display:flex;align-items:center;justify-content:center;padding:20px}
 #start.hide{display:none}
 .st-card{max-width:760px;width:100%;text-align:center;color:#fff}
@@ -142,6 +175,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 0 40px}
   <h2 class="st-title">Вечір в хату, шановні студенти!<br>Прошу до тесту</h2>
   <p class="st-sub" id="stSub"></p>
   <button type="button" class="st-btn" data-act="start">Заходьте — почати тест</button>
+  <button type="button" class="st-alt" data-act="startcards">або вчити по картках з відповідями</button>
   <div class="st-note">Підказка: двері хати теж відчиняють тест</div>
  </div>
 </div>
@@ -149,6 +183,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 0 40px}
  <div class="wrap">
   <div class="bar">
    <h1 id="title"></h1>
+   <span class="mode" role="group" aria-label="Режим"><button type="button" class="on" data-act="mtest">Тест</button><button type="button" data-act="mcards">Картки</button></span>
    <span class="stats">Відповіли: <b id="sAnswered">0</b>/<b class="sTotal">0</b> · Правильно: <b id="sCorrect">–</b>/<b class="sTotal">0</b></span>
    <button class="primary" type="button" data-act="check">Перевірити</button>
    <button type="button" data-act="reset">Почати заново</button>
@@ -166,6 +201,21 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 0 40px}
   <button type="button" data-act="key">Показати ключ</button>
  </div>
  <div id="key"></div>
+ <div id="cards">
+  <div class="cbar">
+   <select id="csel" aria-label="Розділ"></select>
+   <span class="ccount" id="ccount"></span>
+  </div>
+  <div class="flip" id="flip" data-act="flip" role="button" tabindex="0" aria-label="Перевернути картку">
+   <div class="inner"><div class="face front" id="cfront"></div><div class="face back" id="cback"></div></div>
+  </div>
+  <div class="cnav">
+   <button type="button" data-act="cprev">‹ Назад</button>
+   <button type="button" class="primary" data-act="flip">Перевернути</button>
+   <button type="button" data-act="cnext">Далі ›</button>
+  </div>
+  <p class="ckeys">Клік по картці або пробіл — перевернути · ← → або свайп — гортати</p>
+ </div>
 </main>
 <footer id="foot"></footer>
 <script>
@@ -436,7 +486,13 @@ document.addEventListener("click", function(ev){
   var b = ev.target.closest ? ev.target.closest("[data-act]") : null;
   if (!b) return;
   var a = b.getAttribute("data-act");
-  if (a === "start") { document.getElementById("start").classList.add("hide"); window.scrollTo(0, 0); return; }
+  if (a === "start") { document.getElementById("start").classList.add("hide"); setMode(false); return; }
+  if (a === "startcards") { document.getElementById("start").classList.add("hide"); setMode(true); return; }
+  if (a === "mtest") { setMode(false); return; }
+  if (a === "mcards") { setMode(true); return; }
+  if (a === "flip") { if (swiped) { swiped = false; return; } cFlip(); return; }
+  if (a === "cprev") { cMove(-1); return; }
+  if (a === "cnext") { cMove(1); return; }
   if (a === "check") check();
   else if (a === "reset") reset();
   else if (a === "key") toggleKey();
@@ -451,6 +507,83 @@ document.getElementById("foot").textContent = DATA.source;
 buildNav();
 buildKey();
 render();
+
+// ---- flashcards ----
+var CARDS = [], cList = [], cPos = 0;
+(function(){ var n = 0; DATA.sections.forEach(function(s, si){ s.questions.forEach(function(q){ n++; CARDS.push({ n: n, si: si, q: q }); }); }); })();
+function fillSel(){
+  var sel = document.getElementById("csel");
+  var o = el("option", "", "Усі розділи (" + CARDS.length + " карток)"); o.value = "-1"; sel.appendChild(o);
+  DATA.sections.forEach(function(s, si){
+    if (!s.questions.length) return;
+    var t = s.short + " · " + s.title; if (t.length > 95) t = t.slice(0, 94) + "…";
+    var op = el("option", "", t); op.value = String(si); sel.appendChild(op);
+  });
+}
+function setSection(si, keep){
+  cList = si < 0 ? CARDS : CARDS.filter(function(c){ return c.si === si; });
+  if (!keep) cPos = 0;
+  document.getElementById("csel").value = String(si);
+  drawCard();
+}
+function drawCard(){
+  var c = cList[cPos], q = c.q, s = DATA.sections[c.si];
+  var flip = document.getElementById("flip"); flip.classList.remove("on");
+  var f = document.getElementById("cfront"), b = document.getElementById("cback");
+  f.innerHTML = ""; b.innerHTML = "";
+  [f, b].forEach(function(face){
+    var h = el("div", "csec"); h.appendChild(el("b", "", "№ " + c.n)); h.appendChild(document.createTextNode(" · " + s.short + " · " + s.title)); face.appendChild(h);
+  });
+  f.appendChild(el("p", "cq", q.q));
+  if (q.type === "single" || q.type === "order") {
+    var src = q.type === "single" ? q.options : q.items;
+    var ul = el(q.type === "single" ? "ul" : "ul", "copts"); shuffle(src).forEach(function(t){ ul.appendChild(el("li", "", t)); }); f.appendChild(ul);
+  } else {
+    var ul2 = el("ul", "copts"); q.pairs.forEach(function(p){ ul2.appendChild(el("li", "", p[0])); }); f.appendChild(ul2);
+  }
+  f.appendChild(el("div", "chint", "Натисніть, щоб побачити відповідь"));
+  b.appendChild(el("p", "cq", q.q));
+  var a = el("div", "cans"), ct = correctText(q);
+  if (typeof ct === "string") a.textContent = "✓ " + ct;
+  else { a.appendChild(document.createTextNode(q.type === "order" ? "✓ Правильна послідовність:" : "✓ Правильні відповідності:")); var ol = el("ol"); ct.forEach(function(t){ ol.appendChild(el("li", "", t)); }); a.appendChild(ol); }
+  b.appendChild(a);
+  if (q.expl) { var w = el("p", "cwhy"); w.appendChild(el("b", "", "Чому: ")); w.appendChild(document.createTextNode(q.expl)); b.appendChild(w); }
+  if (q.ref) { var r = el("div", "cref" + (/загальновідом/.test(q.ref) ? " cgen" : "")); r.appendChild(el("b", "", "Де прочитати: ")); r.appendChild(document.createTextNode(q.ref)); b.appendChild(r); }
+  document.getElementById("ccount").textContent = "Картка " + (cPos + 1) + " з " + cList.length;
+}
+function cMove(d){ var p = cPos + d; if (p < 0 || p >= cList.length) return; cPos = p; drawCard(); }
+function cFlip(){ document.getElementById("flip").classList.toggle("on"); }
+function setMode(cards){
+  document.body.classList.toggle("cards-mode", cards);
+  var bt = document.querySelectorAll(".mode button");
+  bt[0].classList.toggle("on", !cards); bt[1].classList.toggle("on", cards);
+  window.scrollTo(0, 0);
+}
+fillSel();
+setSection(-1);
+document.getElementById("csel").addEventListener("change", function(){ setSection(parseInt(this.value, 10)); });
+document.getElementById("nav").addEventListener("click", function(ev){
+  if (!document.body.classList.contains("cards-mode")) return;
+  var a = ev.target.closest("a"); if (!a) return;
+  ev.preventDefault();
+  var si = parseInt(a.getAttribute("href").slice(4), 10) - 1;
+  if (DATA.sections[si] && DATA.sections[si].questions.length) setSection(si);
+});
+document.addEventListener("keydown", function(ev){
+  if (!document.body.classList.contains("cards-mode") || !document.getElementById("start").classList.contains("hide")) return;
+  var t = ev.target.tagName; if (t === "SELECT" || t === "INPUT") return;
+  if (ev.key === "ArrowRight") { cMove(1); ev.preventDefault(); }
+  else if (ev.key === "ArrowLeft") { cMove(-1); ev.preventDefault(); }
+  else if (ev.key === " " || ev.key === "Enter") { cFlip(); ev.preventDefault(); }
+});
+var tx = null, ty = null, swiped = false;
+var fl = document.getElementById("flip");
+fl.addEventListener("touchstart", function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiped = false; }, { passive: true });
+fl.addEventListener("touchend", function(e){
+  if (tx === null) return;
+  var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; cMove(dx < 0 ? 1 : -1); }
+});
 })();
 </script>
 </body>
